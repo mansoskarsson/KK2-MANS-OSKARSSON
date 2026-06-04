@@ -1,7 +1,8 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException
 import pandas as pd
-
 from app.data import save_dataset, get_dataset
+from pydantic import BaseModel
+from app.chain.pipeline import ask_chain
 
 app = FastAPI()
 
@@ -39,3 +40,14 @@ def data_stats():
         raise HTTPException(status_code=404, detail="No dataset uploaded")
 
     return df.describe().to_dict()
+
+
+
+class QuestionRequest(BaseModel):
+    question: str
+
+
+@app.post("/ai/ask")
+def ask_ai(request: QuestionRequest):
+    answer = ask_chain.invoke(request.question)
+    return {"answer": answer}
