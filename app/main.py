@@ -50,8 +50,22 @@ class QuestionRequest(BaseModel):
 
 @app.post("/ai/ask")
 def ask_ai(request: QuestionRequest):
-    result = ask_chain.invoke(PromptInput(question=request.question)
-                              )
+    if not request.question.strip():
+        raise HTTPException(status_code=400, detail="Question cannot be empty")
+
+    if get_dataset() is None:
+        raise HTTPException(
+            status_code=404,
+            detail="No dataset uploaded. Upload a CSV before asking questions.",
+        )
+    
+    try:
+        result = ask_chain.invoke(PromptInput(question=request.question))
+    except Exception as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Model failed to generate answer: {exc}",
+        ) from exc
     return {
         "question": request.question,
         "answer": result.answer,
