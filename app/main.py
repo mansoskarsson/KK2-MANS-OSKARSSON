@@ -3,6 +3,7 @@ import pandas as pd
 from app.data import save_dataset, get_dataset
 from pydantic import BaseModel
 from app.chain.pipeline import ask_chain
+from app.chain.steps import PromptInput
 
 app = FastAPI()
 
@@ -49,5 +50,10 @@ class QuestionRequest(BaseModel):
 
 @app.post("/ai/ask")
 def ask_ai(request: QuestionRequest):
-    answer = ask_chain.invoke(request.question)
-    return {"answer": answer}
+    result = ask_chain.invoke(PromptInput(question=request.question)
+                              )
+    return {
+        "question": request.question,
+        "answer": result.answer,
+        "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+    }
