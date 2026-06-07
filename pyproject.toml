@@ -8,6 +8,7 @@ dependencies = [
     "fastapi",
     "httpx",
     "pandas",
+    "python-dotenv",
     "python-multipart",
     "torch",
     "transformers",

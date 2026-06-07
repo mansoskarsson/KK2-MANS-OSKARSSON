@@ -1,9 +1,10 @@
 from fastapi import FastAPI, UploadFile, File, HTTPException
 import pandas as pd
 from app.data import save_dataset, get_dataset
-from pydantic import BaseModel
 from app.chain.pipeline import ask_chain
 from app.chain.steps import PromptInput
+from app.config import MODEL_NAME
+from app.schemas import QuestionRequest
 
 app = FastAPI()
 
@@ -42,12 +43,6 @@ def data_stats():
 
     return df.describe().to_dict()
 
-
-
-class QuestionRequest(BaseModel):
-    question: str
-
-
 @app.post("/ai/ask")
 def ask_ai(request: QuestionRequest):
     if not request.question.strip():
@@ -69,5 +64,5 @@ def ask_ai(request: QuestionRequest):
     return {
         "question": request.question,
         "answer": result.answer,
-        "model": "HuggingFaceTB/SmolLM2-135M-Instruct",
+        "model": MODEL_NAME,
     }

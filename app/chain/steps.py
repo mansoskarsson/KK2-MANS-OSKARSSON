@@ -2,6 +2,7 @@ from pydantic import BaseModel
 from transformers import pipeline
 
 from app.chain.runnable import Runnable
+from app.config import MAX_NEW_TOKENS, MODEL_NAME
 from app.data import get_dataset
 
 class PromptInput(BaseModel):
@@ -50,18 +51,18 @@ Short answer:
         return PromptOutput(prompt=prompt)
 
 
-class LLMRunner(Runnable[str, str]):
+class LLMRunner(Runnable[PromptOutput, LLMOutput]):
     def __init__(self):
         super().__init__(self.run_llm)
         self.generator = pipeline(
             "text-generation",
-            model="HuggingFaceTB/SmolLM2-135M-Instruct",
+            model=MODEL_NAME,
         )
 
     def run_llm(self, value: PromptOutput) -> LLMOutput:
         result = self.generator(
             value.prompt,
-            max_new_tokens=80,
+            max_new_tokens=MAX_NEW_TOKENS,
             do_sample=False,
         )
 
